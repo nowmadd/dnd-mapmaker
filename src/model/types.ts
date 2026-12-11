@@ -1,8 +1,9 @@
 import type { NatureKind } from '../render/nature';
 import type { TabletopKind } from '../render/tabletop';
 import type { ExtraKind } from '../render/extras';
+import type { WinterKind } from '../render/winter';
 
-export type Terrain = 'floor' | 'grass' | 'dirt' | 'water' | 'stone' | 'wood';
+export type Terrain = 'floor' | 'grass' | 'dirt' | 'water' | 'stone' | 'wood' | 'snow' | 'ice';
 
 export const TERRAINS: { id: Terrain; label: string; color: string }[] = [
   { id: 'floor', label: 'Dungeon floor', color: '#ffffff' },
@@ -11,6 +12,8 @@ export const TERRAINS: { id: Terrain; label: string; color: string }[] = [
   { id: 'water', label: 'Water', color: '#aacfe6' },
   { id: 'stone', label: 'Stone', color: '#cfccc6' },
   { id: 'wood', label: 'Wood floor', color: '#dcb88c' },
+  { id: 'snow', label: 'Snow', color: '#f1f5f9' },
+  { id: 'ice', label: 'Ice', color: '#cfe7f2' },
 ];
 
 /** Built-in vector symbols. */
@@ -26,7 +29,8 @@ export type StampKind =
   | 'rubble'
   | NatureKind
   | TabletopKind
-  | ExtraKind;
+  | ExtraKind
+  | WinterKind;
 
 export type ObjectKind = StampKind | 'asset';
 
@@ -93,7 +97,7 @@ export interface PageFrame {
   orientation: 'portrait' | 'landscape';
 }
 
-export type AssetCategory = 'nature' | 'buildings' | 'props' | 'dungeon';
+export type AssetCategory = 'nature' | 'buildings' | 'props' | 'dungeon' | 'winter';
 
 /** Something that can be dragged from the panel onto the map. */
 export interface ObjectTemplate {
@@ -202,6 +206,28 @@ export const BUILTIN_STAMPS: ObjectTemplate[] = [
   { kind: 'wardrobe', name: 'Wardrobe', w: 2, h: 1, category: 'props' },
   { kind: 'potionShelf', name: 'Potion shelf', w: 2, h: 0.5, category: 'props' },
   { kind: 'lantern', name: 'Lantern', w: 1, h: 1, category: 'props' },
+  // Winter & Christmas
+  { kind: 'christmasTree', name: 'Christmas tree', w: 2, h: 2, category: 'winter' },
+  { kind: 'christmasLights', name: 'Christmas lights', w: 3, h: 0.5, category: 'winter' },
+  { kind: 'presents', name: 'Presents', w: 1, h: 1, category: 'winter' },
+  { kind: 'wreath', name: 'Wreath', w: 1, h: 1, category: 'winter' },
+  { kind: 'candyCane', name: 'Candy cane', w: 1, h: 1, category: 'winter' },
+  { kind: 'snowman', name: 'Snowman', w: 1, h: 1, category: 'winter' },
+  { kind: 'sleigh', name: 'Sleigh', w: 2, h: 3, category: 'winter' },
+  { kind: 'fireplace', name: 'Fireplace & stockings', w: 2, h: 1, category: 'winter' },
+  { kind: 'gingerbreadHouse', name: 'Gingerbread house', w: 2, h: 2, category: 'winter' },
+  { kind: 'snowyTree', name: 'Snowy tree', w: 2, h: 2, category: 'winter' },
+  { kind: 'snowyTree', name: 'Small snowy tree', w: 1, h: 1, category: 'winter' },
+  { kind: 'snowyPine', name: 'Snowy pine', w: 2, h: 2, category: 'winter' },
+  { kind: 'snowyBush', name: 'Snowy bush', w: 1, h: 1, category: 'winter' },
+  { kind: 'snowyRock', name: 'Snowy rock', w: 1, h: 1, category: 'winter' },
+  { kind: 'snowyRock', name: 'Snowy boulder', w: 2, h: 2, category: 'winter' },
+  { kind: 'snowyHouse', name: 'Snowy house', w: 4, h: 3, category: 'winter' },
+  { kind: 'snowdrift', name: 'Snowdrift', w: 2, h: 1, category: 'winter' },
+  { kind: 'snowballs', name: 'Snowballs', w: 1, h: 1, category: 'winter' },
+  { kind: 'frozenPond', name: 'Frozen pond', w: 3, h: 2, category: 'winter' },
+  { kind: 'igloo', name: 'Igloo', w: 2, h: 2, category: 'winter' },
+  { kind: 'snowflakes', name: 'Falling snow', w: 2, h: 2, category: 'winter' },
 ];
 
 export const STAMP_KINDS: ReadonlySet<string> = new Set(BUILTIN_STAMPS.map((s) => s.kind));

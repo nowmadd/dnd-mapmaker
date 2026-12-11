@@ -6,7 +6,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 export const ASSET_FOLDER = 'dnd-map-assets';
 export const ASSET_TAG = 'dnd-asset';
-export const CATEGORIES = ['nature', 'buildings', 'props', 'dungeon'] as const;
+export const CATEGORIES = ['nature', 'buildings', 'props', 'dungeon', 'winter'] as const;
 
 export interface ServerEnv {
   CLOUDINARY_CLOUD_NAME?: string;

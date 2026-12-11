@@ -8,6 +8,8 @@ export const TERRAIN_DETAIL: Record<Terrain, string> = {
   water: '#5f97bf',
   stone: '#9c978f',
   wood: '#a77c4f',
+  snow: '#9fb6c8',
+  ice: '#7fadc6',
 };
 
 /** How many details to draw for an expected average count `n` (e.g. 0.75 → 1 three times in four). */
@@ -77,11 +79,33 @@ export function addTerrainDetail(ctx: CanvasRenderingContext2D, t: Terrain, x: n
       }
       break;
     }
+    case 'snow': {
+      // Soft drift lines.
+      for (let i = count(r, 1.5 * area); i > 0; i--) {
+        const { px: cx, py: cy } = inCell(Math.min(0.15, size / 3));
+        const k = 0.1 + r() * 0.08;
+        ctx.moveTo(cx - k, cy + 0.02);
+        ctx.quadraticCurveTo(cx, cy - 0.06, cx + k, cy + 0.02);
+      }
+      break;
+    }
+    case 'ice': {
+      // Thin straight cracks.
+      for (let i = count(r, 0.8 * area); i > 0; i--) {
+        const { px: cx, py: cy } = inCell(0.05);
+        const a = r() * Math.PI;
+        const k = 0.1 + r() * 0.12;
+        ctx.moveTo(cx - Math.cos(a) * k, cy - Math.sin(a) * k);
+        ctx.lineTo(cx + Math.cos(a) * k * 0.3, cy + Math.sin(a) * k * 0.3);
+        ctx.lineTo(cx + Math.cos(a + 0.5) * k, cy + Math.sin(a + 0.5) * k);
+      }
+      break;
+    }
     case 'floor':
       break;
   }
 }
 
 export function terrainDetailWidth(t: Terrain): number {
-  return t === 'dirt' ? 0.02 : t === 'wood' ? 0.02 : 0.025;
+  return t === 'dirt' || t === 'wood' || t === 'ice' ? 0.02 : 0.025;
 }

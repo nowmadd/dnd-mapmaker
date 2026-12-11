@@ -3,10 +3,12 @@ import { drawNature, NATURE_KINDS, type NatureKind } from './nature';
 import { hashString, mulberry32 } from './rng';
 import { drawTabletop, TABLETOP_KINDS, type TabletopKind } from './tabletop';
 import { drawExtra, EXTRA_KINDS, type ExtraKind } from './extras';
+import { drawWinter, WINTER_KINDS, type WinterKind } from './winter';
 
 const NATURE = new Set<string>(NATURE_KINDS);
 const TABLETOP = new Set<string>(TABLETOP_KINDS);
 const EXTRA = new Set<string>(EXTRA_KINDS);
+const WINTER = new Set<string>(WINTER_KINDS);
 
 const INK = '#151515';
 
@@ -25,6 +27,10 @@ export function drawStamp(ctx: CanvasRenderingContext2D, kind: StampKind, w: num
   }
   if (EXTRA.has(kind)) {
     drawExtra(ctx, kind as ExtraKind, w, h, seed);
+    return;
+  }
+  if (WINTER.has(kind)) {
+    drawWinter(ctx, kind as WinterKind, w, h, seed);
     return;
   }
   const s = Math.min(w, h);

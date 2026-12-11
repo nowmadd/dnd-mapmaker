@@ -4,10 +4,11 @@ A free, minimal map maker for tabletop games that runs in the browser. You draw 
 
 ## Features
 - **Rooms with automatic walls:** drag a rectangle with the Room tool, or paint with the Brush (½, 1, 2 or 3 squares; ½ is for narrow corridors and detail). Walls and cross-hatching are drawn for you.
-- **Terrain:** dungeon floor, grass, dirt, water, stone and wood.
+- **Terrain:** dungeon floor, grass, dirt, water, stone, wood, snow and ice.
 - **Drag and drop elements:**
   - *Dungeon:* doors, double doors, secret doors, stairs, pillars, traps, statues, rubble, altar, sarcophagus, throne, brazier, pit, spider web, bones, magic circle, treasure, ladder, cage, fountain, weapon rack, lever, portcullis, spike trap, pressure plate, teleport rune, stalagmites, chains, torch, sewer grate, open chest, tombstone and grave.
   - *Nature:* trees, small trees, pine trees, dead trees, bushes, rocks, boulders, stones, logs, stumps, flowers, tall grass, mushrooms, crystals, lily pads, palm trees, cacti, hedges, crop fields, cave entrances, standing stones and puddles.
+  - *Winter & Christmas:* Christmas tree, Christmas lights, presents, wreath, candy cane, snowman, sleigh, fireplace with stockings, gingerbread house, snowy trees, pines, bushes, rocks and boulders, snowy house, snowdrift, snowballs, frozen pond, igloo and falling snow.
   - *Buildings:* houses, huts, tents, wells, fences, bridges, towers, windmills, market stalls, docks and signposts.
   - *Props:* chests, barrels, crates, campfires, tables, chairs, benches, beds, bookshelves, rugs, cauldrons, anvils, sacks, candles, hay bales, carts, rowboats, desks, wardrobes, potion shelves and lanterns.
   - *Tokens:* hero, monster and NPC tokens (1 square = Medium; resize for Large or Huge).

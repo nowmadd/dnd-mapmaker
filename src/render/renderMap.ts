@@ -29,7 +29,7 @@ export interface RenderOpts {
 }
 
 const TERRAIN_COLOR = Object.fromEntries(TERRAINS.map((t) => [t.id, t.color])) as Record<Terrain, string>;
-const OUTDOOR: Terrain[] = ['grass', 'dirt', 'water', 'stone', 'wood'];
+const OUTDOOR: Terrain[] = ['grass', 'dirt', 'water', 'stone', 'wood', 'snow', 'ice'];
 
 // Derived geometry is cached per (immutable) cells object.
 const derived = new WeakMap<

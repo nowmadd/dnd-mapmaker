@@ -7,6 +7,7 @@ export const CATEGORIES: { id: AssetCategory; label: string }[] = [
   { id: 'buildings', label: 'Buildings' },
   { id: 'props', label: 'Props' },
   { id: 'dungeon', label: 'Dungeon' },
+  { id: 'winter', label: 'Winter' },
 ];
 
 interface ListResource {
