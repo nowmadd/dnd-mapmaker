@@ -118,6 +118,23 @@ export default function Toolbar() {
             onChange={(e) => setStyle({ gridOpacity: Number(e.target.value) / 100 }, true)}
           />
         </label>
+        <label className="slider">
+          <span>
+            ½″ grid (dashed) <b>{Math.round((style.halfGridOpacity ?? 0) * 100)}%</b>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round((style.halfGridOpacity ?? 0) * 100)}
+            onPointerDown={beginGesture}
+            onPointerUp={endGesture}
+            onKeyDown={beginGesture}
+            onKeyUp={endGesture}
+            onChange={(e) => setStyle({ halfGridOpacity: Number(e.target.value) / 100 }, true)}
+            title="Dashed lines every half square. 0% hides them."
+          />
+        </label>
         <label className="check">
           <input type="checkbox" checked={style.hatching} onChange={(e) => setStyle({ hatching: e.target.checked })} />
           Wall hatching

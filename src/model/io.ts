@@ -4,7 +4,7 @@ const AUTOSAVE_KEY = 'dnd-map-creator:autosave';
 const TERRAIN_IDS = new Set<string>(TERRAINS.map((t) => t.id));
 
 export function newDoc(name = 'Untitled map'): MapDoc {
-  return { version: 2, name, cells: {}, objects: [], style: { hatching: true, gridOpacity: 0.35 } };
+  return { version: 2, name, cells: {}, objects: [], style: { hatching: true, gridOpacity: 0.35, halfGridOpacity: 0 } };
 }
 
 export function newId(): string {
@@ -72,6 +72,7 @@ export function parseDoc(input: unknown): MapDoc {
     style: {
       hatching: s.hatching !== false,
       gridOpacity: isNum(s.gridOpacity) ? Math.min(1, Math.max(0, s.gridOpacity)) : 0.35,
+      halfGridOpacity: isNum(s.halfGridOpacity) ? Math.min(1, Math.max(0, s.halfGridOpacity)) : 0,
     },
   };
 }

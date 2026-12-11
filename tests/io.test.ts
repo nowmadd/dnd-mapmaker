@@ -62,3 +62,11 @@ describe('half-square cells', () => {
     expect(d.cells).toEqual({ '3,3': 'water' });
   });
 });
+
+describe('half grid', () => {
+  it('defaults to off for older maps and is clamped', () => {
+    expect(parseDoc({ version: 2, name: 'x', cells: {}, objects: [] }).style.halfGridOpacity).toBe(0);
+    expect(parseDoc({ version: 2, name: 'x', cells: {}, objects: [], style: { halfGridOpacity: 3 } }).style.halfGridOpacity).toBe(1);
+    expect(parseDoc({ version: 2, name: 'x', cells: {}, objects: [], style: { halfGridOpacity: 0.4 } }).style.halfGridOpacity).toBe(0.4);
+  });
+});

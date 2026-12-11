@@ -16,6 +16,7 @@ A free, minimal map maker for tabletop games that runs in the browser. You draw 
   - You can move, resize (Shift keeps the shape), rotate, flip, duplicate and layer them.
 - **Layers:** every placed element is a layer in the **Layers** tab. Drag rows to change which is on top, double-click to rename, hide (hidden layers don't print) or lock (locked layers can't be moved by accident). Type exact X / Y / width / height / rotation in squares.
 - **1-inch grid** with an opacity slider (0–100 %), used both on screen and in print.
+- **½-square grid:** optional dashed lines every half square, with their own opacity slider (0 % = off). Shown on screen and in print.
 - **Page guide:** pick A4, A3, Letter or Legal in the toolbar and the printed pages are outlined on the map at 1 inch per square. The frame stays where it is while you draw; use **Move** (P) to drag it or **Center** to fit it around the map, and the PDF prints exactly those pages. It's green when everything fits on one sheet and orange with page labels when it doesn't. It also tells you which paper size would fit the map on one sheet. Export / Print starts with the same paper.
 - **Print export:**
   - *Battle map:* exactly 1 inch per square, split across pages with crop marks and page labels (A1, A2…).

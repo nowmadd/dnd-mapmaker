@@ -60,6 +60,8 @@ export interface MapStyle {
   hatching: boolean;
   /** 0–1 opacity of the 1-inch grid lines. */
   gridOpacity: number;
+  /** 0–1 opacity of the dashed ½-square grid between the 1-inch lines (0 = off). */
+  halfGridOpacity: number;
 }
 
 /**

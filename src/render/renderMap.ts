@@ -144,6 +144,29 @@ export function renderMap(ctx: CanvasRenderingContext2D, doc: MapDoc, o: RenderO
   }
 
   // 4. 1-inch grid.
+  // ½-square grid: dashed lines halfway between the 1-inch lines.
+  const halfOpacity = doc.style.halfGridOpacity ?? 0;
+  if (halfOpacity > 0) {
+    ctx.beginPath();
+    for (let x = vx0; x <= vx1; x++) {
+      ctx.moveTo(x + 0.5, vy0);
+      ctx.lineTo(x + 0.5, vy1);
+    }
+    for (let y = vy0; y <= vy1; y++) {
+      ctx.moveTo(vx0, y + 0.5);
+      ctx.lineTo(vx1, y + 0.5);
+    }
+    ctx.strokeStyle = `rgba(0,0,0,${halfOpacity})`;
+    ctx.lineWidth = Math.max(1 / cellPx, 0.01);
+    ctx.lineCap = 'butt';
+    // Dashes in grid units so they look the same on screen and in print; offset so a dash
+    // is centred on each crossing.
+    ctx.setLineDash([0.06, 0.065]);
+    ctx.lineDashOffset = 0.03;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+  }
   if (doc.style.gridOpacity > 0) {
     ctx.beginPath();
     for (let x = vx0; x <= vx1; x++) {
