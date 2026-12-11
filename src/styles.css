@@ -175,12 +175,15 @@ kbd {
 .tiles {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, …) stops long names from widening the columns past the panel */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   align-content: start;
 }
 .tile {
+  min-width: 0;
   flex-direction: column;
   padding: 6px 2px;
   gap: 2px;
@@ -190,7 +193,7 @@ kbd {
 }
 .tile img { width: 48px; height: 48px; object-fit: contain; pointer-events: none; }
 .tile canvas { pointer-events: none; }
-.tile span { font-size: 11px; line-height: 1.2; text-align: center; overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+.tile span { font-size: 11px; line-height: 1.2; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
 .tile.active { border-color: var(--accent); background: var(--accent-soft); }
 .panel-foot { font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
 .drag-preview {
