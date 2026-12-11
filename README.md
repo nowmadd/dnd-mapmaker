@@ -21,6 +21,7 @@ A free, minimal map maker for tabletop games that runs in the browser. You draw 
 - **Print export:**
   - *Battle map:* exactly 1 inch per square, split across pages with crop marks and page labels (A1, A2…).
   - *Fit to one page.*
+  - *Borderless:* no margins, crop marks or labels. The map runs to the edge of the sheet, so more fits on a page and battle-map sheets butt together without trimming. Your printer has to support borderless printing (switch it on in the print dialog), otherwise it trims a few millimetres at each edge. The same checkbox is in the page guide, so the guide shows the full-sheet pages.
   - PDF or PNG.
   - *Choose pages:* click pages in the preview to skip them, e.g. to reprint just one sheet. Pages keep their labels so they still fit with the rest.
 - **Save/Open** the map as a `.dmap.json` file. It also autosaves in the browser.
@@ -65,7 +66,7 @@ Admins upload images at **`/#/admin`** and every user then sees them in the Elem
 
 ## Printing tips
 - In the print dialog choose **100% / Actual size**, not "Fit to page", so a square stays exactly 1 inch.
-- For multi-page battle maps, trim along the crop marks and tape the pages together by their labels (A1, A2, B1…).
+- For multi-page battle maps, trim along the crop marks and tape the pages together by their labels (A1, A2, B1…). Borderless pages need no trimming: line the sheets up edge to edge.
 
 ## Project layout
 ```

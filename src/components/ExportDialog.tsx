@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getImage, onImageLoaded } from '../assets/assetCache';
 import { computeLayout, MM_PER_INCH, PAPERS, type Orientation, type PaperId, type PrintLayout, type ScaleMode } from '../export/paper';
 import { mapBounds } from '../model/geometry';
-import { useStore } from '../model/store';
+import { setPageGuide, useStore } from '../model/store';
 import type { MapDoc } from '../model/types';
 import { renderMap } from '../render/renderMap';
 
@@ -151,6 +151,8 @@ export default function ExportDialog({ onClose }: { onClose: () => void }) {
     return g.paper ? { ...p, paper: g.paper, orientation: f?.orientation ?? g.orientation } : p;
   });
   const guidePaper = useStore((s) => s.pageGuide.paper);
+  // Shared with the page guide, so the guide shows exactly the borderless pages that will print.
+  const borderless = useStore((s) => s.pageGuide.borderless);
   const [busy, setBusy] = useState<string | null>(null);
   /** Page labels the user chose not to print. */
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -161,14 +163,14 @@ export default function ExportDialog({ onClose }: { onClose: () => void }) {
       // Same paper and orientation as the page guide: print the pages exactly where the guide shows them.
       const f = doc.pageFrame;
       const pinned = f && guidePaper === prefs.paper && f.orientation === prefs.orientation ? f : undefined;
-      return computeLayout(bounds, prefs.paper, prefs.orientation, prefs.mode, pinned);
+      return computeLayout(bounds, prefs.paper, prefs.orientation, prefs.mode, pinned, borderless);
     },
-    [bounds, prefs, doc.pageFrame, guidePaper],
+    [bounds, prefs, doc.pageFrame, guidePaper, borderless],
   );
 
   useEffect(() => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)), [prefs]);
   // A different paper or scale gives different pages: start again with all of them selected.
-  useEffect(() => setSkipped(new Set()), [prefs]);
+  useEffect(() => setSkipped(new Set()), [prefs, borderless]);
 
   const selected = useMemo(
     () => new Set((layout?.pages ?? []).map((p) => p.label).filter((l) => !skipped.has(l))),
@@ -250,6 +252,16 @@ export default function ExportDialog({ onClose }: { onClose: () => void }) {
                   </span>
                 </label>
               </fieldset>
+              <label className="check" title="No margins, crop marks or page labels">
+                <input type="checkbox" checked={borderless} onChange={(e) => setPageGuide({ borderless: e.target.checked })} />
+                Borderless (no margins)
+              </label>
+              {borderless && (
+                <div className="muted borderless-note">
+                  Your printer must support borderless printing (turn it on in the print dialog), otherwise it will
+                  cut off a few millimetres at each edge.
+                </div>
+              )}
 
               <div className="summary">
                 <div>
@@ -281,7 +293,11 @@ export default function ExportDialog({ onClose }: { onClose: () => void }) {
                   </div>
                 )}
                 {prefs.mode === 'battle' && layout.pages.length > 1 && (
-                  <div className="muted">Trim along the crop marks and tape pages together by their labels.</div>
+                  <div className="muted">
+                    {borderless
+                      ? 'No trimming needed: line the sheets up edge to edge in the order shown.'
+                      : 'Trim along the crop marks and tape pages together by their labels.'}
+                  </div>
                 )}
                 <div className="muted">
                   Print at <b>100% / Actual size</b>, not “Fit to page”, so squares stay exactly 1 inch.

@@ -8,6 +8,8 @@ import { centredFrame, PAPERS, type Orientation, type PaperId } from '../export/
 export interface PageGuide {
   paper: PaperId | null;
   orientation: Orientation;
+  /** Full-sheet pages: no margins, so squares run off the paper edge. */
+  borderless: boolean;
 }
 
 const GUIDE_KEY = 'dnd-map-creator:page-guide';
@@ -18,9 +20,10 @@ function loadGuide(): PageGuide {
     return {
       paper: g.paper in PAPERS ? g.paper : null,
       orientation: ['auto', 'portrait', 'landscape'].includes(g.orientation) ? g.orientation : 'auto',
+      borderless: g.borderless === true,
     };
   } catch {
-    return { paper: null, orientation: 'auto' };
+    return { paper: null, orientation: 'auto', borderless: false };
   }
 }
 
@@ -273,9 +276,9 @@ export function setPageGuide(patch: Partial<PageGuide>) {
 
 /** Put the printed pages centred over the current map. Not an undo step (it's a view setting). */
 export function recenterPages() {
-  const { paper, orientation } = get().pageGuide;
+  const { paper, orientation, borderless } = get().pageGuide;
   if (!paper) return;
-  const pageFrame = centredFrame(mapBounds(get().doc), paper, orientation);
+  const pageFrame = centredFrame(mapBounds(get().doc), paper, orientation, borderless);
   applyLive((d) => ({ ...d, pageFrame }));
 }
 

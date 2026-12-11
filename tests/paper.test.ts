@@ -86,3 +86,51 @@ describe('page frame (guide)', () => {
     expect(squaresPerPage('legal', 'portrait')).toEqual({ x: 7, y: 13 });
   });
 });
+
+describe('borderless', () => {
+  it('uses the full sheet at 1 inch per square', () => {
+    const per = squaresPerPage('a4', 'portrait', true);
+    expect(per.x).toBeCloseTo(210 / 25.4);
+    expect(per.y).toBeCloseTo(297 / 25.4);
+    const l = computeLayout({ x: 0, y: 0, w: 8, h: 11 }, 'a4', 'portrait', 'battle', undefined, true);
+    expect(l.borderless).toBe(true);
+    expect(l.pages).toHaveLength(1);
+    expect(l.offsetX).toBeCloseTo(0);
+    expect(l.offsetY).toBeCloseTo(0);
+    expect(l.areaW).toBeCloseTo(210);
+    expect(l.areaH).toBeCloseTo(297);
+  });
+
+  it('fits more on a page than with margins', () => {
+    const b = { x: 0, y: 0, w: 8, h: 11 };
+    expect(computeLayout(b, 'a4', 'portrait', 'battle').pages.length).toBeGreaterThan(1);
+    expect(computeLayout(b, 'a4', 'portrait', 'battle', undefined, true).pages).toHaveLength(1);
+  });
+
+  it('tiles pages edge to edge with no gaps and covers the map', () => {
+    const b = { x: -3, y: 2, w: 30, h: 20 };
+    const l = computeLayout(b, 'letter', 'landscape', 'battle', undefined, true);
+    const per = squaresPerPage('letter', 'landscape', true);
+    const xs = l.pages.slice(0, l.cols).map((p) => p.world.x);
+    for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeCloseTo(per.x);
+    const first = l.pages[0].world;
+    const last = l.pages[l.pages.length - 1].world;
+    expect(first.x).toBeLessThanOrEqual(b.x);
+    expect(first.y).toBeLessThanOrEqual(b.y);
+    expect(last.x + last.w).toBeGreaterThanOrEqual(b.x + b.w - 1e-9);
+    expect(last.y + last.h).toBeGreaterThanOrEqual(b.y + b.h - 1e-9);
+  });
+
+  it('fit mode fills the sheet with no margin', () => {
+    const l = computeLayout({ x: 0, y: 0, w: 21, h: 29.7 }, 'a4', 'portrait', 'fit', undefined, true);
+    expect(l.areaW).toBeCloseTo(210);
+    expect(l.areaH).toBeCloseTo(297);
+  });
+
+  it('keeps the guide and centred frame consistent', () => {
+    const b = { x: 0, y: 0, w: 12, h: 9 };
+    const f = centredFrame(b, 'a3', 'auto', true);
+    const g = guideLayout(b, 'a3', f, true);
+    expect(g.pages).toHaveLength(computeLayout(b, 'a3', 'auto', 'battle', undefined, true).pages.length);
+  });
+});

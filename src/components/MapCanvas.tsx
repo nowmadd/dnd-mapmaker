@@ -150,7 +150,7 @@ export default function MapCanvas() {
 
       let pageGuide = null;
       if (s.pageGuide.paper && s.doc.pageFrame) {
-        const l = guideLayout(mapBounds(s.doc), s.pageGuide.paper, s.doc.pageFrame);
+        const l = guideLayout(mapBounds(s.doc), s.pageGuide.paper, s.doc.pageFrame, s.pageGuide.borderless);
         pageGuide = { pages: l.pages, fits: l.pages.length === 1 };
       }
 

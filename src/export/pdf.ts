@@ -77,6 +77,12 @@ export async function exportPdf(
     const canvas = renderArea(doc, page.world, layout.areaW, layout.areaH);
     pdf.addImage(canvas, 'PNG', layout.offsetX, layout.offsetY, layout.areaW, layout.areaH, undefined, 'FAST');
 
+    if (layout.borderless) {
+      // Full-bleed: nothing but the map, so sheets butt together edge to edge.
+      onProgress?.(i + 1, total);
+      await new Promise((r) => setTimeout(r));
+      continue;
+    }
     pdf.setFontSize(8);
     pdf.setTextColor(110);
     const footerY = pageH - 4;

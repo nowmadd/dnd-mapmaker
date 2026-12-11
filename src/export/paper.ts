@@ -37,7 +37,12 @@ export interface PrintLayout {
   /** Size of the printed map area on each page, mm. */
   areaW: number;
   areaH: number;
+  /** No margins, crop marks or footer: the map runs to the edge of the sheet. */
+  borderless: boolean;
 }
+
+/** Page margin: 10 mm normally, none when printing borderless. */
+export const marginFor = (borderless: boolean) => (borderless ? 0 : MARGIN_MM);
 
 const rowLabel = (i: number) => {
   let s = '';
@@ -64,12 +69,13 @@ function layoutFor(
   orient: 'portrait' | 'landscape',
   mode: ScaleMode,
   origin?: PageOrigin,
+  borderless = false,
 ): PrintLayout {
   const p = PAPERS[paper];
   const pageW = orient === 'portrait' ? p.w : p.h;
   const pageH = orient === 'portrait' ? p.h : p.w;
-  const printW = pageW - 2 * MARGIN_MM;
-  const printH = pageH - 2 * MARGIN_MM;
+  const printW = pageW - 2 * marginFor(borderless);
+  const printH = pageH - 2 * marginFor(borderless);
 
   if (mode === 'fit') {
     const cellMm = Math.min(printW / bounds.w, printH / bounds.h);
@@ -80,14 +86,14 @@ function layoutFor(
       pages: [{ label: 'A1', world: bounds }],
       offsetX: (pageW - areaW) / 2,
       offsetY: (pageH - areaH) / 2,
-      areaW, areaH,
+      areaW, areaH, borderless,
     };
   }
 
-  // Battle map: exactly 1 inch per square, whole squares per page.
+  // Battle map: exactly 1 inch per square. With margins each page holds whole squares; borderless
+  // pages use the full sheet (a fraction of a square at the edges) so sheets butt together untrimmed.
   const cellMm = MM_PER_INCH;
-  const perX = Math.max(1, Math.floor(printW / cellMm));
-  const perY = Math.max(1, Math.floor(printH / cellMm));
+  const { x: perX, y: perY } = squaresPerPage(paper, orient, borderless);
   let cols: number, rows: number, startX: number, startY: number;
   if (origin) {
     // Fixed page grid anchored at `origin`: only the pages the map touches are printed.
@@ -115,7 +121,7 @@ function layoutFor(
     pageW, pageH, orientation: orient, mode, cellMm, cols, rows, pages,
     offsetX: (pageW - areaW) / 2,
     offsetY: (pageH - areaH) / 2,
-    areaW, areaH,
+    areaW, areaH, borderless,
   };
 }
 
@@ -129,10 +135,11 @@ export function computeLayout(
   orientation: Orientation,
   mode: ScaleMode,
   origin?: PageOrigin,
+  borderless = false,
 ): PrintLayout {
-  if (orientation !== 'auto') return layoutFor(bounds, paper, orientation, mode, origin);
-  const p = layoutFor(bounds, paper, 'portrait', mode, origin);
-  const l = layoutFor(bounds, paper, 'landscape', mode, origin);
+  if (orientation !== 'auto') return layoutFor(bounds, paper, orientation, mode, origin, borderless);
+  const p = layoutFor(bounds, paper, 'portrait', mode, origin, borderless);
+  const l = layoutFor(bounds, paper, 'landscape', mode, origin, borderless);
   if (mode === 'fit') return l.cellMm > p.cellMm + 1e-9 ? l : p;
   return l.pages.length < p.pages.length ? l : p;
 }
@@ -146,13 +153,14 @@ export function centredFrame(
   bounds: Rect | null,
   paper: PaperId,
   orientation: Orientation,
+  borderless = false,
 ): PageOrigin & { orientation: 'portrait' | 'landscape' } {
   if (bounds) {
-    const l = computeLayout(bounds, paper, orientation, 'battle');
+    const l = computeLayout(bounds, paper, orientation, 'battle', undefined, borderless);
     return { x: l.pages[0].world.x, y: l.pages[0].world.y, orientation: l.orientation };
   }
   const o = orientation === 'auto' ? 'portrait' : orientation;
-  const per = squaresPerPage(paper, o);
+  const per = squaresPerPage(paper, o, borderless);
   return { x: -Math.floor(per.x / 2), y: -Math.floor(per.y / 2), orientation: o };
 }
 
@@ -165,15 +173,27 @@ export function guideLayout(
   bounds: Rect | null,
   paper: PaperId,
   frame: PageOrigin & { orientation: 'portrait' | 'landscape' },
+  borderless = false,
 ): PrintLayout {
-  const per = squaresPerPage(paper, frame.orientation);
-  return computeLayout(bounds ?? { x: frame.x, y: frame.y, w: per.x, h: per.y }, paper, frame.orientation, 'battle', frame);
+  const per = squaresPerPage(paper, frame.orientation, borderless);
+  return computeLayout(
+    bounds ?? { x: frame.x, y: frame.y, w: per.x, h: per.y },
+    paper,
+    frame.orientation,
+    'battle',
+    frame,
+    borderless,
+  );
 }
 
-/** Whole squares that fit on one page, e.g. A3 portrait → 10 × 15. */
-export function squaresPerPage(paper: PaperId, orientation: 'portrait' | 'landscape') {
+/**
+ * Squares on one page at 1 inch per square: whole squares inside the margins (A3 portrait → 10 × 15),
+ * or the full sheet when borderless (A4 portrait → 8.27 × 11.69).
+ */
+export function squaresPerPage(paper: PaperId, orientation: 'portrait' | 'landscape', borderless = false) {
   const p = PAPERS[paper];
-  const w = (orientation === 'portrait' ? p.w : p.h) - 2 * MARGIN_MM;
-  const h = (orientation === 'portrait' ? p.h : p.w) - 2 * MARGIN_MM;
-  return { x: Math.floor(w / MM_PER_INCH), y: Math.floor(h / MM_PER_INCH) };
+  const w = (orientation === 'portrait' ? p.w : p.h) - 2 * marginFor(borderless);
+  const h = (orientation === 'portrait' ? p.h : p.w) - 2 * marginFor(borderless);
+  if (borderless) return { x: w / MM_PER_INCH, y: h / MM_PER_INCH };
+  return { x: Math.max(1, Math.floor(w / MM_PER_INCH)), y: Math.max(1, Math.floor(h / MM_PER_INCH)) };
 }

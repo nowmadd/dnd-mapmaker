@@ -5,6 +5,8 @@ import { recenterPages, setPageGuide, setTool, useStore } from '../model/store';
 
 const SHORT: Record<PaperId, string> = { a4: 'A4', a3: 'A3', letter: 'Letter', legal: 'Legal' };
 const PAPER_IDS = Object.keys(PAPERS) as PaperId[];
+/** Whole squares as-is, borderless fractions to one decimal (8.27 → 8.3). */
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 /** Current guide layout plus the smallest paper the map would fit on in one sheet. */
 export function useGuideStatus() {
@@ -13,15 +15,15 @@ export function useGuideStatus() {
   return useMemo(() => {
     if (!guide.paper || !doc.pageFrame) return null;
     const bounds = mapBounds(doc);
-    const layout = guideLayout(bounds, guide.paper, doc.pageFrame);
+    const layout = guideLayout(bounds, guide.paper, doc.pageFrame, guide.borderless);
     // Smallest paper (by area) that fits the map on one page when centred.
     const bySize = [...PAPER_IDS].sort((a, b) => PAPERS[a].w * PAPERS[a].h - PAPERS[b].w * PAPERS[b].h);
     const fitsOn = bounds
-      ? bySize.find((p) => computeLayout(bounds, p, 'auto', 'battle').pages.length === 1) ?? null
+      ? bySize.find((p) => computeLayout(bounds, p, 'auto', 'battle', undefined, guide.borderless).pages.length === 1) ?? null
       : null;
     // Would re-centring on this paper save pages?
-    const centredPages = bounds ? computeLayout(bounds, guide.paper, guide.orientation, 'battle').pages.length : 1;
-    const per = squaresPerPage(guide.paper, layout.orientation);
+    const centredPages = bounds ? computeLayout(bounds, guide.paper, guide.orientation, 'battle', undefined, guide.borderless).pages.length : 1;
+    const per = squaresPerPage(guide.paper, layout.orientation, guide.borderless);
     return { paper: guide.paper, layout, bounds, fitsOn, per, centredPages };
   }, [doc, guide]);
 }
@@ -83,6 +85,14 @@ export function PageGuideControls() {
               ⌖ Center
             </button>
           </div>
+          <label className="check" title="Use the whole sheet with no margins, so pages butt together without trimming">
+            <input
+              type="checkbox"
+              checked={guide.borderless}
+              onChange={(e) => setPageGuide({ borderless: e.target.checked })}
+            />
+            Borderless
+          </label>
           {status && <GuideStatusText status={status} />}
         </>
       )}
@@ -96,7 +106,7 @@ function GuideStatusText({ status }: { status: NonNullable<ReturnType<typeof use
   return (
     <div className={'guide-status ' + (n === 1 ? 'ok' : 'warn')}>
       <div>
-        {per.x} × {per.y} squares per page
+        {fmt(per.x)} × {fmt(per.y)} squares per page
       </div>
       {!bounds ? (
         <div>Draw inside the frame to fit one page.</div>

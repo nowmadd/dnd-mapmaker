@@ -60,7 +60,7 @@ export function parseDoc(input: unknown): MapDoc {
   const s = (d.style ?? {}) as Record<string, unknown>;
   const f = (d.pageFrame ?? null) as Record<string, unknown> | null;
   const pageFrame =
-    f && Number.isInteger(f.x) && Number.isInteger(f.y) && (f.orientation === 'portrait' || f.orientation === 'landscape')
+    f && Number.isFinite(f.x) && Number.isFinite(f.y) && (f.orientation === 'portrait' || f.orientation === 'landscape')
       ? { x: f.x as number, y: f.y as number, orientation: f.orientation as 'portrait' | 'landscape' }
       : undefined;
   return {
